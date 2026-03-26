@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Islam is Best</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right,#e0f2f1,#e8f5e9);
+    text-align:center;
+}
+
+h1 { font-size:45px; color:#1b5e20; }
+
+button {
+    display:block;
+    width:85%;
+    padding:15px;
+    margin:10px auto;
+    font-size:20px;
+    border-radius:10px;
+    border:none;
+    background:#2e7d32;
+    color:white;
+}
+
+.correct { background:#003300 !important; }
+.wrong { background:red !important; }
+.show-correct { background:yellow !important; color:black; }
+
+.hidden { display:none; }
+
+.question { font-size:28px; margin:20px; }
+
+.score {
+    font-size:22px;
+    margin-top:20px;
+    color:#004d40;
+}
+
+.tick {
+    font-size:80px;
+    color:green;
+    display:none;
+}
+
+.spark {
+    position:absolute;
+    width:8px;
+    height:8px;
+    background:gold;
+    border-radius:50%;
+    animation:blast 1s forwards;
+}
+
+@keyframes blast {
+    from{opacity:1;}
+    to{opacity:0; transform:scale(5);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌙 Islam is Best 🌙</h1>
+
+<div id="login">
+<h2>Enter Phone Number</h2>
+<input id="phone"><br><br>
+<button onclick="start()">Start</button>
+</div>
+
+<div id="levels" class="hidden">
+<h2>Select Level</h2>
+<button onclick="begin('easy')">Easy</button>
+<button onclick="begin('medium')">Medium</button>
+<button onclick="begin('hard')">Hard</button>
+</div>
+
+<div id="quiz" class="hidden">
+<div class="question" id="q"></div>
+<div id="opts"></div>
+<div class="score" id="scoreBoard">Score: 0</div>
+<div class="tick" id="tick">✔️</div>
+</div>
+
+<script>
+
+let data=[],i=0,score=0,lock=false;
+
+/* EASY */
+const easy=[
+{q:"Last Prophet?",a:["Muhammad (PBUH)","Isa","Musa","Ibrahim"],c:0},
+{q:"Holy book?",a:["Quran","Bible","Torah","Vedas"],c:0},
+{q:"Pillars?",a:["5","3","6","4"],c:0},
+{q:"Prayer?",a:["Salah","Zakat","Hajj","Roza"],c:0},
+{q:"Fasting month?",a:["Ramadan","Shawwal","Rajab","Safar"],c:0},
+{q:"Charity?",a:["Zakat","Hajj","Salah","Iman"],c:0},
+{q:"Kaaba?",a:["Makkah","Madinah","Dubai","Egypt"],c:0},
+{q:"Islam means?",a:["Peace","War","Money","Power"],c:0},
+{q:"Daily prayers?",a:["5","3","7","2"],c:0},
+{q:"Angel Quran?",a:["Jibreel","Mikaeel","Israfeel","Malik"],c:0},
+{q:"First Prophet?",a:["Adam","Nuh","Musa","Isa"],c:0},
+{q:"Judgement day?",a:["Qiyamah","Friday","Eid","Ramadan"],c:0},
+{q:"Mosque?",a:["Prayer place","Market","School","Home"],c:0},
+{q:"Halal?",a:["Allowed","Forbidden","Bad","Wrong"],c:0},
+{q:"Haram?",a:["Forbidden","Allowed","Good","Best"],c:0},
+{q:"Eid after Ramadan?",a:["Eid ul Fitr","Eid ul Adha","Ashura","Friday"],c:0},
+{q:"Quran language?",a:["Arabic","English","Hindi","Urdu"],c:0},
+{q:"Hajj place?",a:["Makkah","India","Egypt","Turkey"],c:0},
+{q:"Friday prayer?",a:["Jummah","Fajr","Isha","Eid"],c:0},
+{q:"Greeting?",a:["Assalamu Alaikum","Hello","Hi","Bye"],c:0}
+];
+
+/* MEDIUM */
+const medium=[
+{q:"First revelation word?",a:["Iqra","Allah","Noor","Rahman"],c:0},
+{q:"Cave of revelation?",a:["Hira","Thawr","Uhud","Safa"],c:0},
+{q:"Migration name?",a:["Hijrah","Jihad","Zakat","Sunnah"],c:0},
+{q:"First battle?",a:["Badr","Uhud","Khandaq","Hunayn"],c:0},
+{q:"Second Caliph?",a:["Umar","Ali","Abu Bakr","Uthman"],c:0},
+{q:"Night journey?",a:["Isra Miraj","Hijrah","Badr","Uhud"],c:0},
+{q:"Zamzam located?",a:["Makkah","India","Egypt","Turkey"],c:0},
+{q:"Prayer direction?",a:["Qibla","East","West","North"],c:0},
+{q:"Islamic law?",a:["Shariah","Hadith","Fiqh","Sunnah"],c:0},
+{q:"Eid sacrifice?",a:["Eid ul Adha","Eid ul Fitr","Ashura","Friday"],c:0},
+{q:"Quran chapters?",a:["114","100","120","99"],c:0},
+{q:"Holy night?",a:["Laylatul Qadr","Friday","Eid","Ashura"],c:0},
+{q:"First mosque?",a:["Quba","Haram","Nabawi","Aqsa"],c:0},
+{q:"Angel of death?",a:["Malak ul Maut","Jibreel","Mikaeel","Israfeel"],c:0},
+{q:"Hijrah year?",a:["622","600","500","650"],c:0},
+{q:"Prophet buried?",a:["Madinah","Makkah","Jerusalem","Iraq"],c:0},
+{q:"Fast ends?",a:["Maghrib","Fajr","Isha","Dhuhr"],c:0},
+{q:"Companion meaning?",a:["Sahabi","Tabi","Imam","Caliph"],c:0},
+{q:"Book before Quran?",a:["Torah","Bible","Hadith","Zabur"],c:0},
+{q:"Fast name?",a:["Sawm","Zakat","Hajj","Salah"],c:0}
+];
+
+/* HARD */
+const hard=[
+{q:"Prophet tribe?",a:["Quraysh","Ansar","Muhajir","Hashim"],c:0},
+{q:"Year of elephant?",a:["570","600","500","650"],c:0},
+{q:"First Caliph?",a:["Abu Bakr","Umar","Ali","Uthman"],c:0},
+{q:"Battle trench?",a:["Khandaq","Badr","Uhud","Hunayn"],c:0},
+{q:"Angel trumpet?",a:["Israfeel","Jibreel","Mikaeel","Malik"],c:0},
+{q:"Paradise name?",a:["Jannah","Jahannam","Dunya","Barzakh"],c:0},
+{q:"Hell name?",a:["Jahannam","Jannah","Arsh","Kursi"],c:0},
+{q:"First martyr?",a:["Sumayyah","Aisha","Fatima","Khadija"],c:0},
+{q:"First wife?",a:["Khadija","Aisha","Hafsa","Zainab"],c:0},
+{q:"Best companion?",a:["Abu Bakr","Umar","Ali","Uthman"],c:0},
+{q:"Prophet father?",a:["Abdullah","Umar","Ali","Talib"],c:0},
+{q:"Prophet mother?",a:["Amina","Khadija","Aisha","Fatima"],c:0},
+{q:"Grandfather?",a:["Abdul Muttalib","Ali","Umar","Talib"],c:0},
+{q:"Revelation years?",a:["23","10","5","1"],c:0},
+{q:"First surah?",a:["Fatiha","Baqarah","Ikhlas","Nas"],c:0},
+{q:"Last surah?",a:["Nas","Fatiha","Ikhlas","Baqarah"],c:0},
+{q:"Second mosque?",a:["Nabawi","Quba","Aqsa","Haram"],c:0},
+{q:"Taif known for?",a:["Rejection","Battle","Trade","Peace"],c:0},
+{q:"Hijrah destination?",a:["Madinah","Makkah","Taif","Yemen"],c:0},
+{q:"First revelation place?",a:["Hira","Thawr","Safa","Marwa"],c:0}
+];
+
+/* SHUFFLE */
+function shuffleArray(arr){
+for(let j=arr.length-1;j>0;j--){
+let k=Math.floor(Math.random()*(j+1));
+[arr[j],arr[k]]=[arr[k],arr[j]];
+}
+}
+
+function start(){
+let p=document.getElementById("phone").value;
+if(p.length<10){alert("Enter valid number");return;}
+login.classList.add("hidden");
+levels.classList.remove("hidden");
+}
+
+function begin(l){
+levels.classList.add("hidden");
+quiz.classList.remove("hidden");
+data=l==="easy"?easy:l==="medium"?medium:hard;
+i=0;score=0;
+show();
+}
+
+function show(){
+lock=false;
+tick.style.display="none";
+
+let q=JSON.parse(JSON.stringify(data[i]));
+let opts=q.a.map((t,idx)=>({t,correct:idx===q.c}));
+shuffleArray(opts);
+
+q.a=opts.map(o=>o.t);
+q.c=opts.findIndex(o=>o.correct);
+data[i]=q;
+
+document.getElementById("q").innerText=q.q;
+
+let html="";
+q.a.forEach((o,idx)=>{
+html+=`<button onclick="check(this,${idx})">${o}</button>`;
+});
+optsDiv.innerHTML=html;
+
+scoreBoard.innerText="Score: "+score;
+}
+
+const optsDiv=document.getElementById("opts");
+
+function check(btn,idx){
+if(lock)return;
+lock=true;
+
+let correct=data[i].c;
+let buttons=document.querySelectorAll("#opts button");
+
+buttons.forEach((b,j)=>{
+if(j===correct && idx!==correct) b.classList.add("show-correct");
+if(j===idx && idx!==correct) b.classList.add("wrong");
+if(j===idx && idx===correct){
+b.classList.add("correct");
+tick.style.display="block";
+score++;
+}
+b.disabled=true;
+});
+
+scoreBoard.innerText="Score: "+score;
+
+// fire animation
+for(let k=0;k<30;k++){
+let s=document.createElement("div");
+s.className="spark";
+s.style.top=Math.random()*100+"%";
+s.style.left=Math.random()*100+"%";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),1000);
+}
+
+setTimeout(()=>{
+i++;
+if(i<data.length){
+show();
+}else{
+quiz.innerHTML=`<h2>Final Score: ${score}/20</h2>
+<button onclick="back()">Back to Levels</button>`;
+}
+},2000);
+}
+
+function back(){
+quiz.classList.add("hidden");
+levels.classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
